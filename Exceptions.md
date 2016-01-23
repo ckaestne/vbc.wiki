@@ -34,3 +34,33 @@ A throw operation will be encoded as follows:
 This way, the special exception variable knows about the exception and the condition under which it occurs.
 At the same time the program does not return immediately, but continues execution with all other blocks
 of the program until it's time to return.
+
+## Last block
+
+Instead of returning the return value stored in a variable (or the top of the stack), the last
+block will now check whether `<exceptionCondVar>` is satisfiable and throw a new `VException`
+containing both the exception(s) and return value(s): `throw new VException(<exceptionCondVar>, <exceptionVar>, <returnVar>`.
+
+## Catching exceptions from atomic instructions
+
+Basic exceptions can only occur at atomic bytecode instructions on nonvariational code. That is, there is no chance
+that a normal bytecode instruction such as `IDIV` will succeed in some configurations but fail in others. Therefore, 
+we can always catch such exception and handle the exception as the throws instruction above. Note that
+at the end of the exception handling code, we need to jump back to the successor of the original block 
+(which may have an unsatisfiable condition now and might be skipped).
+
+
+## Catching exceptions from calling lifted methods
+
+The only place where an instruction may conditionally result in an exception is when calling a lifted 
+method that may throw one of our `VException` exceptions. Therefore, every call to lifted methods will
+need a special exception handler. If the lifted method does not throw an exception, everything is fine 
+and we continue execution normally; otherwise, the JVM will take us to our exception handler, where 
+we unpack the `VException` and update the `<exceptionVar>` and `<exceptionCondVar>` as in the throw instruction.
+In contrast to the throw instruction, we now also update the original code's next block's condition
+with the condition where the code did not fail. If that condition is satisfiable, we push the return 
+value to the stack.
+
+## Open issue: Interacting with existing exception handling
+
+TODO
