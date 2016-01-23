@@ -43,9 +43,10 @@ containing both the exception(s) and return value(s): `throw new VException(<exc
 
 ## Catching exceptions from atomic instructions
 
-Basic exceptions can only occur at atomic bytecode instructions on nonvariational code. That is, there is no chance
-that a normal bytecode instruction such as `IDIV` will succeed in some configurations but fail in others. Therefore, 
-we can always catch such exception and handle the exception as the throws instruction above. Note that
+Unless calling a lifted function, all bytecode instructions either throw an exception or they don't. 
+That is, there is no chance that a normal bytecode instruction such as `IDIV` will succeed in some 
+configurations but fail in others. It's just that we execute this instruction potentially in a context. Therefore, 
+we can always catch such exception and handle the exception as the throws instruction with a context above. Note that
 at the end of the exception handling code, we need to jump back to the successor of the original block 
 (which may have an unsatisfiable condition now and might be skipped).
 
