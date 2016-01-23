@@ -49,6 +49,10 @@ we can always catch such exception and handle the exception as the throws instru
 at the end of the exception handling code, we need to jump back to the successor of the original block 
 (which may have an unsatisfiable condition now and might be skipped).
 
+We will need to check that we only catch exceptions that are not already caught in the program.
+Exceptions for which already a catch block exist are executed with the normal JVM mechanisms,
+where we might run into a throw instruction if the exception gets rethrown, which we then can handle.
+
 
 ## Catching exceptions from calling lifted methods
 
@@ -57,10 +61,13 @@ method that may throw one of our `VException` exceptions. Therefore, every call 
 need a special exception handler. If the lifted method does not throw an exception, everything is fine 
 and we continue execution normally; otherwise, the JVM will take us to our exception handler, where 
 we unpack the `VException` and update the `<exceptionVar>` and `<exceptionCondVar>` as in the throw instruction.
-In contrast to the throw instruction, we now also update the original code's next block's condition
+In contrast to the throw instruction, we now also update the original call's next block's condition
 with the condition where the code did not fail. If that condition is satisfiable, we push the return 
 value to the stack.
 
-## Open issue: Interacting with existing exception handling
-
-TODO
+The tricky part may now be interacting with existing exception handling. We actually need
+to look at every alternative exception and dynamically check whether there is an exception
+handler in scope; if there is, we need to update the condition of that handler. If any of
+the handlers is further back than the next block after the original call's block, we will
+need to jump there (not sure whether it's worth performing dynamic checks on whether the
+jump is really needed).
