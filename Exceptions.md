@@ -54,6 +54,7 @@ We will need to check that we only catch exceptions that are not already caught 
 Exceptions for which already a catch block exist are executed with the normal JVM mechanisms,
 where we might run into a throw instruction if the exception gets rethrown, which we then can handle.
 
+To identify a list of exceptions that each bytecode instructions can throw, a look into the [BCEL source code](https://svn.apache.org/repos/asf/commons/proper/bcel/trunk/src/main/java/org/apache/commons/bcel6/generic/IDIV.java) might help.
 
 ## Catching exceptions from calling lifted methods
 
