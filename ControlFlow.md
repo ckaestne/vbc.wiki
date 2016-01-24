@@ -106,6 +106,34 @@ jump-backward heuristic conveniently ensures.
 Technically this last block does not need an own condition, it's executed with the
 method's context condition and does not perform any side effects.
 
+## Unbalanced stacks in blocks
+
+A block may take a value from the stack left there by a previous block. If we jump
+around in different orders or execute alternative blocks that may both leave a 
+variational value on the nonvariational stack, this scheme may break down.
+
+A basic workaround is to ensure that all blocks are balanced toward the stack. That
+is they assume an empty stack coming into the block and leave an empty stack at the end.
+To ensure this, all extra stack values are written into local variables 
+and read again into the stack in the next block. The variational `ASTORE` mechanism
+ensures that writes to variables are performed in the correct context only, thus
+merging results when multiple blocks would leave a value on the stack.
+Performing this rewrite requires that we identify which block consumes extra stack
+values and from which other block those are created, such that we can map the 
+extra stack values to the correct variables (nontrivial analysis).
+
+Potential optimization: To avoid a large number of extra variables and conditional
+store instructions, we might recognize common control-flow patterns and handle them
+as a single special block. For example, the following pattern of four blocks A, B, C, D is 
+quite common: Block A has an if instruction with two successors: B and C. Both B and C jump to D. B and C each
+leave a value on the stack, which D consumes. Instead of creating an extra variable
+for the stack value, we could let both B and C each push their value, after A has pushed
+a copy of the condition on the stack, and then create
+a choice from both of them. However, it is unclear whether the additional analysis to
+identify whether both branches have been executed actually reduces the effort enough to
+make this optimization worth the effort.
+
+
 ## Notes
 
 Each block should have either have more than one successor
