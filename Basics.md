@@ -25,3 +25,9 @@ Hint: For lifting method calls, Java 8's closures may come in handy. Here is an 
 ## Control-flow lifting
 
 Lifting control-flow is more challenging, since jumps within the method may have multiple targets. Instead, every block within a method has an own execution context that is updated during execution. Details are described [separately](https://github.com/ckaestne/vbc/wiki/ControlFlow). Exception handling requires additional attention, sketched [here](https://github.com/ckaestne/vbc/wiki/Exceptions).
+
+## Technical challenges
+
+* Interacting with the environment, as usual.
+* Lifting of long and double values needs to be done carefully, because it affects the stack size. 
+* Is concurrency an issue? We'll most likely need model classes for the basic abstractions there. I fear we will be able to create deadlocks that only occur due to multiple configurations, when config A waits for a lock that config !A holds. Since we only execute a single method at once, this might be hard to avoid.
