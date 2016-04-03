@@ -73,3 +73,13 @@ handler in scope; if there is, we need to update the condition of that handler. 
 the handlers is further back than the next block after the original call's block, we will
 need to jump there (not sure whether it's worth performing dynamic checks on whether the
 jump is really needed).
+
+
+## Discussion and Optimization
+
+ * Potential Optimization: When an exception is thrown on a nonvariational path within
+   a method (i.e., guaranteed same context as the method itself), we could throw a normal
+   exception. However, if this method is then called on a variational path, we still need
+   to catch the exception as for atomic operations. (Similar to how we could return
+   nonvariational results from a method if all returns return nonvariational values
+   on nonvariational paths.)
