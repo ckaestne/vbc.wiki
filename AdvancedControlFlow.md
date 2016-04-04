@@ -22,3 +22,8 @@ always go back?
 
 
 
+
+
+
+Both variational if instructions and INVOKE instructions can only happen at the end of a
+block. Variational INVOKE instructions cannot occur with any elements remaining on the stack.
