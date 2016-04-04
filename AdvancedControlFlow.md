@@ -21,9 +21,30 @@ The challenge is now to mix variational jumps with nonvariational jumps. We can 
 always go back?
 
 
+## VBlocks
+
+We introduce the concept of a VBlock that may consist of multiple blocks.
+A VBlock has a context, a single entry point (i.e., a unique first instruction),
+and potentially multiple last blocks. There may be multiple control-flow decisions
+between the blocks within a VBlock, but none of them may modify the context
+of the execution. That is, they either must be GOTO or ATHROW instructions or 
+IF instructions on plain values.
+
+Every last block within a VBlock must jump to the next VBlock after updating
+that block's condition if necessary. If a block ends with a variational decision 
+between two VBlocks, it must update their conditions and jump to the one further
+back (with the lower ID). If the next VBlock starts immediately after the
+current instruction, no jump is necessary.
+
+The first instruction of a VBlock determines whether the VBlock can be skipped.
+
+
+We need to perform a dataflow analysis to determine which blocks can be grouped 
+into a VBlock.
 
 
 
+## Notes
 
 Both variational if instructions and INVOKE instructions can only happen at the end of a
-block. Variational INVOKE instructions cannot occur with any elements remaining on the stack.
+VBlock. Variational INVOKE instructions cannot occur with any elements remaining on the stack.
