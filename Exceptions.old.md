@@ -1,3 +1,7 @@
+**the following draft was discarded, because exceptions pop all values from the stack, so this approach could only be used on method calls with an otherwise empty stack. this would not be a general solution. we could still keep this as an optimization for those calls with otherwise empty stacks, but than we would need two copies of every target method.**
+
+
+
 # Design sketch for handling variational exceptions
 
 Exceptions are rare events. We do not want to change all methods and extract results in nonexception cases everywhere.
